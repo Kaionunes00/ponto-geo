@@ -98,7 +98,8 @@ backend/
 - [ ] Fase 3 — app integrado: código pronto (API real, secure storage, 401 → login); falta `flutter create`,
       manifesto, `flutter analyze` e teste no celular (precisa do Flutter + Android SDK)
 - [x] Fase 4 — módulo web (testado no navegador contra a API e o seed)
-- [ ] Fase 5 — testes de sistema, demo, relatório
+- [ ] Fase 5 — `docs/relatorio-testes.md` e `docs/demo.md` prontos; faltam os testes com celular (CT-S01–S06:
+      calibração do raio, tempo ≤ 3 s, toques ≤ 2, ponta a ponta) e o ensaio da demo
 
 ## Pendências conhecidas
 - Coordenadas da Sede no seed são **aproximadas**: confirmar no Google Maps e ajustar `SEDE_LAT/SEDE_LNG` no `.env`.
