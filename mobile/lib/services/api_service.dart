@@ -21,6 +21,10 @@ class ApiException implements Exception {
 abstract class ApiService {
   Usuario? get usuarioAtual;
 
+  /// Ao abrir o app: recupera a sessão salva (token no armazenamento seguro)
+  /// e confere no servidor (GET /auth/me). Devolve null se não houver sessão válida.
+  Future<Usuario?> restaurarSessao();
+
   /// POST /auth/login  (canal = "app"; Gestor/RH é recusado no app)
   Future<Usuario> login(String email, String senha);
 

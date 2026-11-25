@@ -2,18 +2,31 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/models.dart';
 import 'api_service.dart';
 
-/// Implementação real, falando com a API Node.js + Express (seção 12 do CONTEXTO).
-/// Ative em lib/app_config.dart (usarMock = false).
+/// Implementação real, falando com a API Node.js + Express (backend/).
+/// Por padrão o app usa esta implementação (lib/app_config.dart).
+///
+/// - O token JWT fica no armazenamento seguro do Android (flutter_secure_storage),
+///   para o funcionário não precisar entrar a cada vez que abre o app.
+/// - Qualquer 401 fora do login apaga o token e chama [aoExpirarSessao],
+///   que leva de volta à tela de login.
 class HttpApiService implements ApiService {
-  HttpApiService(this.baseUrl);
+  HttpApiService(this.baseUrl, {this.aoExpirarSessao, FlutterSecureStorage? armazenamento})
+      : _armazenamento = armazenamento ?? const FlutterSecureStorage();
 
   final String baseUrl; // ex.: http://10.0.2.2:3000/api (emulador Android)
-  String? _token; // 💡 em produção guardar com flutter_secure_storage
+  final void Function(String mensagem)? aoExpirarSessao;
+  final FlutterSecureStorage _armazenamento;
+
+  static const _chaveToken = 'ponto_geo_token';
+  static const _msgSessao = 'Sua sessão expirou. Entre novamente.';
+
+  String? _token;
   Usuario? _usuario;
 
   @override
@@ -24,7 +37,31 @@ class HttpApiService implements ApiService {
         if (_token != null) 'Authorization': 'Bearer $_token',
       };
 
-  Future<dynamic> _send(String method, String path, {Map<String, dynamic>? body}) async {
+  Future<void> _guardarToken(String token) async {
+    _token = token;
+    try {
+      await _armazenamento.write(key: _chaveToken, value: token);
+    } catch (_) {
+      // Sem armazenamento seguro a sessão vale só enquanto o app estiver aberto.
+    }
+  }
+
+  Future<void> _limparSessao() async {
+    _token = null;
+    _usuario = null;
+    try {
+      await _armazenamento.delete(key: _chaveToken);
+    } catch (_) {}
+  }
+
+  /// Faz a requisição e converte erros em [ApiException].
+  /// [avisarExpiracao] = false em logout e na restauração da sessão, que tratam o 401 sozinhos.
+  Future<dynamic> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    bool avisarExpiracao = true,
+  }) async {
     final uri = Uri.parse('$baseUrl$path');
     http.Response res;
     try {
@@ -40,16 +77,25 @@ class HttpApiService implements ApiService {
       throw ApiException.semConexao;
     }
 
-    final data = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
-    if (res.statusCode == 401) {
-      _token = null;
-      throw const ApiException('SESSAO_EXPIRADA', 'Sua sessão expirou. Entre novamente.');
+    dynamic data;
+    try {
+      data = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    } on FormatException {
+      data = null; // resposta que não é JSON (ex.: proxy, servidor errado)
+    }
+    final erro = data is Map<String, dynamic> ? data : <String, dynamic>{};
+
+    // No login, 401 é "e-mail ou senha incorretos": mostra a mensagem do servidor.
+    if (res.statusCode == 401 && path != '/auth/login') {
+      final mensagem = (erro['mensagem'] as String?) ?? _msgSessao;
+      await _limparSessao();
+      if (avisarExpiracao) aoExpirarSessao?.call(mensagem);
+      throw ApiException('SESSAO_EXPIRADA', mensagem);
     }
     if (res.statusCode >= 400) {
-      final m = data is Map<String, dynamic> ? data : <String, dynamic>{};
       throw ApiException(
-        (m['erro'] ?? 'ERRO') as String,
-        (m['mensagem'] ?? 'Algo deu errado. Tente novamente.') as String,
+        (erro['erro'] ?? 'ERRO') as String,
+        (erro['mensagem'] ?? 'Algo deu errado. Tente novamente.') as String,
       );
     }
     return data;
@@ -58,10 +104,30 @@ class HttpApiService implements ApiService {
   String _data(DateTime d) => d.toIso8601String().substring(0, 10);
 
   @override
+  Future<Usuario?> restaurarSessao() async {
+    String? token;
+    try {
+      token = await _armazenamento.read(key: _chaveToken);
+    } catch (_) {
+      return null;
+    }
+    if (token == null) return null;
+    _token = token;
+    try {
+      final data = await _send('GET', '/auth/me', avisarExpiracao: false) as Map<String, dynamic>;
+      _usuario = Usuario.fromJson(data);
+      return _usuario;
+    } on ApiException {
+      // 401 já apagou o token. Sem conexão: vai para o login e tenta de novo lá.
+      return null;
+    }
+  }
+
+  @override
   Future<Usuario> login(String email, String senha) async {
     final data = await _send('POST', '/auth/login',
         body: {'email': email.trim(), 'senha': senha, 'canal': 'app'}) as Map<String, dynamic>;
-    _token = data['token'] as String;
+    await _guardarToken(data['token'] as String);
     _usuario = Usuario.fromJson(data['usuario'] as Map<String, dynamic>);
     return _usuario!;
   }
@@ -69,10 +135,9 @@ class HttpApiService implements ApiService {
   @override
   Future<void> logout() async {
     try {
-      await _send('POST', '/auth/logout');
+      await _send('POST', '/auth/logout', avisarExpiracao: false);
     } catch (_) {}
-    _token = null;
-    _usuario = null;
+    await _limparSessao();
   }
 
   @override
@@ -106,6 +171,7 @@ class HttpApiService implements ApiService {
 
   @override
   Future<List<RegistroPonto>> historico(DateTime inicio, DateTime fim) async {
+    // [inicio, fim): o servidor trata `fim` como exclusivo (docs/decisoes.md, D-003).
     final data = await _send('GET', '/ponto/historico?inicio=${_data(inicio)}&fim=${_data(fim)}') as List;
     return data.map((e) => RegistroPonto.fromJson(e as Map<String, dynamic>)).toList();
   }

@@ -22,6 +22,10 @@ docker compose run --rm migrate npm run db:reset  # apaga e recria bancos + seed
 docker compose logs -f api
 docker compose down          # para; `down -v` apaga também o volume do MySQL
 ```
+App (dentro de `mobile/`): `flutter pub get`, `flutter analyze`, e
+`flutter run --dart-define=API_URL=http://10.0.2.2:3001/api` (emulador; celular físico usa o IP do PC).
+`--dart-define=USAR_MOCK=true` roda sem back-end. Detalhes em `mobile/README.md`.
+
 Hot reload: `nodemon --legacy-watch` (polling; o `node --watch` não funciona com bind mount no Windows).
 Mudou `package.json`? `docker compose up --build -V` (renova o volume anônimo de `node_modules`).
 
