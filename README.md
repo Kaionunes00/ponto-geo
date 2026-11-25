@@ -15,7 +15,8 @@ Trabalho final de Engenharia de Software — Engenharia da Computação, UFC Sob
 
 ## Rodando do zero
 
-**Requisitos:** Docker Desktop (com Docker Compose), Git. Para o app: Flutter 3.24+ e Android Studio ou um celular Android.
+**Requisitos:** Docker Desktop (com Docker Compose) e Git. Para o módulo web: Node.js 20.19+.
+Para o app: Flutter 3.24+ e o Android SDK (Android Studio), com um celular Android ou emulador.
 
 ```bash
 # 1. Clonar e entrar na pasta
@@ -23,7 +24,7 @@ git clone <url-do-repositorio> ponto-geo
 cd ponto-geo
 
 # 2. Criar o arquivo de configuração e trocar as senhas
-cp .env.example .env
+cp .env.example .env            # no PowerShell: Copy-Item .env.example .env
 
 # 3. Subir banco + migrations + seed + API
 docker compose up --build
@@ -35,6 +36,10 @@ Quando aparecer `API do Ponto por Geolocalização ouvindo na porta 3000`:
 curl http://localhost:3000/api/health
 # {"status":"ok","db":"ok","hora_servidor":"2026-11-25T10:15:02-03:00"}
 ```
+
+> **Porta ocupada?** Se o `docker compose up` disser que a porta 3306 ou 3000 já está em uso (um MySQL ou outro
+> servidor local), troque `DB_PORT_HOST` e/ou `API_PORT` no `.env` (ex.: 3307 e 3001) e suba de novo.
+> O web lê a mesma `API_PORT`; no app, use essa porta no `API_URL`.
 
 ### Usuários de demonstração (senha `demo1234`)
 | E-mail | Perfil | Onde entra | Locais |
@@ -89,5 +94,8 @@ Os testes usam o banco `ponto_geo_test` e não mexem nos dados da demonstração
 ## Documentação
 - [docs/CONTEXTO.md](docs/CONTEXTO.md) — escopo, requisitos, regras de negócio, modelo de dados, API.
 - [docs/decisoes.md](docs/decisoes.md) — decisões técnicas tomadas durante o desenvolvimento.
-- [mobile/README.md](mobile/README.md) — como rodar o app Flutter.
+- [docs/relatorio-testes.md](docs/relatorio-testes.md) — casos de teste, resultados, evidências e rastreabilidade.
+- [docs/demo.md](docs/demo.md) — roteiro da apresentação de 5 minutos, checklist e plano B.
+- [docs/postman/](docs/postman) — coleção Postman com todas as rotas.
+- [mobile/README.md](mobile/README.md) e [web/README.md](web/README.md) — como rodar o app e o módulo web.
 - [CLAUDE.md](CLAUDE.md) — guia rápido para quem vai continuar o código.

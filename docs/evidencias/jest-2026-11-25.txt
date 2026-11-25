@@ -1,0 +1,226 @@
+> ponto-geo-backend@0.1.0 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --verbose
+
+PASS tests/cadastros.test.js
+  Acesso às rotas do Gestor/RH
+    ✓ Funcionário em get /api/empresa → 403 (24 ms)
+    ✓ Funcionário em get /api/locais → 403 (12 ms)
+    ✓ Funcionário em get /api/funcionarios → 403 (16 ms)
+    ✓ Funcionário em get /api/registros → 403 (12 ms)
+    ✓ Funcionário em get /api/jornadas → 403 (12 ms)
+    ✓ Funcionário tentando ver os dados de outro funcionário → 403 (19 ms)
+    ✓ sem token → 401 (4 ms)
+  /api/empresa
+    ✓ GET → dados da empresa do token (9 ms)
+    ✓ PUT aceita CNPJ com máscara e guarda só os dígitos (19 ms)
+    ✓ PUT com CNPJ inválido → 400 VALIDACAO (25 ms)
+    ✓ PUT com CNPJ de outra empresa → 409 DUPLICADO (72 ms)
+    ✓ cada gestor vê só a própria empresa (13 ms)
+  /api/locais
+    ✓ GET lista só os ativos da empresa, com contagem de vínculos (31 ms)
+    ✓ GET ?incluir_inativos=true traz também os desativados (13 ms)
+    ✓ POST cria → 201 (22 ms)
+    ✓ POST inválido {"raio_metros":0} → 400 no campo raio_metros (15 ms)
+    ✓ POST inválido {"raio_metros":50.5} → 400 no campo raio_metros (14 ms)
+    ✓ POST inválido {"latitude":-91} → 400 no campo latitude (13 ms)
+    ✓ POST inválido {"tipo":"FILIAL"} → 400 no campo tipo (11 ms)
+    ✓ POST inválido {"nome":""} → 400 no campo nome (9 ms)
+    ✓ GET /:id traz os funcionários vinculados (10 ms)
+    ✓ local de outra empresa → 404 (34 ms)
+    ✓ id que não é número → 404 (21 ms)
+    ✓ PUT altera o raio (30 ms)
+    ✓ DELETE de local com funcionário vinculado → 409 LOCAL_EM_USO listando quem desvincular (12 ms)
+    ✓ DELETE de local livre → 204, exclusão lógica (25 ms)
+  /api/funcionarios
+    ✓ GET lista os ativos da empresa, com locais (12 ms)
+    ✓ GET ?q= busca por nome, e-mail ou matrícula (30 ms)
+    ✓ GET ?incluir_inativos=true traz os desativados (16 ms)
+    ✓ POST cria usuário + funcionário + vínculos → 201, e ele entra no app (227 ms)
+    ✓ e-mail duplicado → 409 DUPLICADO (campo email), nada gravado (145 ms)
+    ✓ matrícula duplicada → 409 DUPLICADO (campo matricula), sem deixar usuário órfão (119 ms)
+    ✓ POST inválido {"locais":[]} → 400 no campo locais (7 ms)
+    ✓ POST inválido {"dias_trabalho":[]} → 400 no campo dias_trabalho (7 ms)
+    ✓ POST inválido {"dias_trabalho":["SEGUNDA"]} → 400 no campo dias_trabalho.0 (6 ms)
+    ✓ POST inválido {"senha":"123"} → 400 no campo senha (7 ms)
+    ✓ POST inválido {"email":"nao-e-email"} → 400 no campo email (6 ms)
+    ✓ POST inválido {"carga_horaria_diaria":30} → 400 no campo carga_horaria_diaria (6 ms)
+    ✓ POST com local de outra empresa ou desativado → 400 (200 ms)
+    ✓ carga horária pode ficar vazia (cadastro incompleto) (111 ms)
+    ✓ GET /:id → detalhe; de outra empresa → 404 (29 ms)
+    ✓ PUT edita dados e troca os locais (32 ms)
+    ✓ PUT com e-mail de outro → 409 (25 ms)
+    ✓ DELETE → 204, exclusão lógica: perde o acesso e os registros ficam (384 ms)
+    ✓ depois de desativar o funcionário, o local pode ser desativado (18 ms)
+  DELETE /api/empresa
+    ✓ exclusão lógica: gestor e funcionários perdem o acesso (38 ms)
+
+PASS tests/ponto.test.js
+  POST /api/ponto
+    ✓ dentro do raio → 201 ACEITO, gravado com o horário do servidor (86 ms)
+    ✓ fora do raio → 201 RECUSADO, também gravado, com a distância (64 ms)
+    ✓ horário enviado pelo cliente é ignorado (RNF002) (47 ms)
+    ✓ precisão é opcional (98 ms)
+    ✓ funcionário com 2 locais: em casa → ACEITO no HOME_OFFICE (126 ms)
+    ✓ a Casa do Bruno não vale para a Ana → RECUSADO na Sede (133 ms)
+    ✓ só tem local desativado → 422 SEM_LOCAL_VINCULADO, sem gravar (108 ms)
+    ✓ corpo inválido {"tipo":"ENTRADA","latitude":91,"longitude":-40} → 400 no campo latitude, sem gravar (114 ms)
+    ✓ corpo inválido {"tipo":"ENTRADA","latitude":-3.69,"longitude":-181} → 400 no campo longitude, sem gravar (102 ms)
+    ✓ corpo inválido {"tipo":"ENTRADA","latitude":"-3.69","longitude":-40.35} → 400 no campo latitude, sem gravar (103 ms)
+    ✓ corpo inválido {"tipo":"ALMOCO","latitude":-3.69,"longitude":-40.35} → 400 no campo tipo, sem gravar (88 ms)
+    ✓ corpo inválido {"latitude":-3.69,"longitude":-40.35} → 400 no campo tipo, sem gravar (75 ms)
+    ✓ corpo inválido {"tipo":"ENTRADA","latitude":-3.69,"longitude":-40.35,"precisao_metros":-1} → 400 no campo precisao_metros, sem gravar (76 ms)
+    ✓ sem token → 401, sem gravar (62 ms)
+    ✓ Gestor/RH não bate ponto → 403 (45 ms)
+  GET /api/ponto/proximo-tipo
+    ✓ segue a sequência do dia pelas batidas aceitas (150 ms)
+    ✓ batida recusada não avança a sequência (61 ms)
+    ✓ batidas de ontem não contam (54 ms)
+    ✓ não mistura funcionários (97 ms)
+  GET /api/ponto/historico
+    ✓ intervalo [inicio, fim): fim é exclusivo, mais recente primeiro (13 ms)
+    ✓ traz recusadas e os dados de auditoria (10 ms)
+    ✓ só as batidas do próprio funcionário (16 ms)
+    ✓ ?inicio=2026-11-31&fim=2026-12-01 (data inexistente) → 400 VALIDACAO (5 ms)
+    ✓ ?inicio=10/11/2026&fim=2026-12-01 (formato errado) → 400 VALIDACAO (9 ms)
+    ✓ ?inicio=2026-11-10&fim=2026-11-10 (inicio igual ao fim) → 400 VALIDACAO (8 ms)
+    ✓ ?inicio=2024-01-01&fim=2026-01-01 (mais de 366 dias) → 400 VALIDACAO (7 ms)
+    ✓ sem parâmetros → últimos 30 dias (200) (7 ms)
+  GET /api/ponto/locais
+    ✓ lista só os locais ativos vinculados ao funcionário (18 ms)
+    ✓ Gestor/RH → 403 (12 ms)
+
+PASS tests/consultas.test.js
+  GET /api/registros
+    ✓ ?data= traz as batidas do dia de toda a equipe da empresa, mais recente primeiro (21 ms)
+    ✓ ?situacao=RECUSADO (11 ms)
+    ✓ ?funcionario_id= e período [inicio, fim) (12 ms)
+    ✓ sem filtros → dia de hoje (200) (11 ms)
+    ✓ filtros inválidos → 400 (18 ms)
+  GET /api/funcionarios/:id/registros
+    ✓ traz o histórico do funcionário com coordenadas e distância (15 ms)
+    ✓ funcionário de outra empresa → 404 (9 ms)
+  GET /api/ponto/painel
+    ✓ outubro/2026: horas, extras, faltas, inconsistências e dias (28 ms)
+    ✓ antes da primeira batida não há falta (setembro vazio) (10 ms)
+    ✓ cada funcionário vê só o próprio painel (9 ms)
+    ✓ sem ?mes → mês atual (8 ms)
+    ✓ ?mes inválido → 400; Gestor/RH → 403 (15 ms)
+  GET /api/jornadas
+    ✓ resumo por funcionário ativo no período (12 ms)
+    ✓ ?so_pendencias=true deixa de fora quem está em dia (19 ms)
+    ✓ ?funcionario_id= filtra um funcionário (8 ms)
+    ✓ sem parâmetros → do dia 1º do mês atual até hoje (9 ms)
+
+PASS tests/jornadas.regras.test.js
+  ✓ cargaEmMinutos (1 ms)
+  resumirDia — horas (CONTEXTO §10.3)
+    ✓ com intervalo: (INI_INT − ENTRADA) + (SAIDA − FIM_INT) (6 ms)
+    ✓ sem intervalo: SAIDA − ENTRADA (1 ms)
+    ✓ ordem de chegada não importa (ordena pelo horário) (1 ms)
+    ✓ hora extra = horas − carga, quando positiva
+    ✓ sem carga cadastrada: não calcula hora extra (1 ms)
+    ✓ batidas recusadas não contam horas (2 ms)
+    ✓ dia em andamento conta até agora (2 ms)
+    ✓ em andamento durante o intervalo não conta o intervalo (3 ms)
+  resumirDia — faltas e inconsistências (CONTEXTO §10.4)
+    ✓ dia de trabalho passado sem batida aceita → FALTA (2 ms)
+    ✓ fim de semana sem batida → FOLGA (1 ms)
+    ✓ hoje sem batida ainda → EM_ANDAMENTO, não falta (1 ms)
+    ✓ ENTRADA sem SAIDA num dia passado → INCOMPLETO (1 ms)
+    ✓ intervalo aberto → INCOMPLETO (1 ms)
+    ✓ fora de ordem (SAIDA antes da ENTRADA) → INCOMPLETO
+    ✓ ENTRADA duplicada → INCOMPLETO (1 ms)
+    ✓ dois turnos completos no mesmo dia → OK (1 ms)
+  resumirPeriodo
+    ✓ soma o período, não passa de hoje e omite fins de semana vazios (1 ms)
+    ✓ não conta falta antes de o funcionário começar (1 ms)
+    ✓ batida em dia de folga aparece na lista (1 ms)
+  cnpjValido
+    ✓ 11222333000181 é válido (1 ms)
+    ✓ 11.222.333/0001-81 é válido
+    ✓ 11444777000161 é válido (1 ms)
+    ✓ 11222333000182 é inválido
+    ✓ 11111111111111 é inválido
+    ✓ 123 é inválido (1 ms)
+    ✓  é inválido (1 ms)
+
+PASS tests/auth.test.js
+  POST /api/auth/login
+    ✓ Funcionário no app → 200 com token e usuário (40 ms)
+    ✓ o token carrega perfil, empresa e funcionário, e expira (11 ms)
+    ✓ Gestor/RH no web → 200 (11 ms)
+    ✓ e-mail com maiúsculas e espaços é normalizado (13 ms)
+    ✓ Funcionário no web → 403 PERFIL_CANAL_INCOMPATIVEL (18 ms)
+    ✓ Gestor/RH no app → 403 PERFIL_CANAL_INCOMPATIVEL (8 ms)
+    ✓ senha errada → 401 CREDENCIAIS_INVALIDAS (8 ms)
+    ✓ e-mail inexistente → mesma resposta 401 (não revela quem existe) (94 ms)
+    ✓ usuário desativado → 403 USUARIO_INATIVO (7 ms)
+    ✓ corpo inválido {"email":"ana@t.com","senha":"senha123"} → 400 VALIDACAO no campo canal (6 ms)
+    ✓ corpo inválido {"email":"ana@t.com","senha":"senha123","canal":"desktop"} → 400 VALIDACAO no campo canal (3 ms)
+    ✓ corpo inválido {"senha":"senha123","canal":"app"} → 400 VALIDACAO no campo email (4 ms)
+    ✓ corpo inválido {"email":"ana@t.com","canal":"app"} → 400 VALIDACAO no campo senha (4 ms)
+    ✓ sem corpo → 400 VALIDACAO (4 ms)
+  Token: GET /api/auth/me e POST /api/auth/logout
+    ✓ /me com token válido → dados do usuário logado (22 ms)
+    ✓ sem token → 401 (5 ms)
+    ✓ token expirado → 401 com mensagem de sessão expirada (8 ms)
+    ✓ token assinado com outro segredo → 401 (7 ms)
+    ✓ token sem "Bearer" → 401 (11 ms)
+    ✓ usuário desativado depois do login perde o acesso na hora → 401 USUARIO_INATIVO (21 ms)
+    ✓ logout → 204 (29 ms)
+
+PASS tests/ponto.regras.test.js
+  validarLocalizacao (UC06)
+    ✓ dentro do raio → ACEITO, com o local e a distância (3 ms)
+    ✓ fora do raio → RECUSADO, com a distância até o local mais próximo (1 ms)
+    ✓ na borda exata (distância == raio) → ACEITO
+    ✓ 1 cm além da borda → RECUSADO
+    ✓ raio inteiro de 100 m: 99 m aceita, 101 m recusa (1 ms)
+    ✓ funcionário com 2 locais, dentro só da Casa → ACEITO na Casa (1 ms)
+    ✓ funcionário com 2 locais, fora dos dois → RECUSADO no mais próximo (1 ms)
+    ✓ raios sobrepostos: aceita se estiver dentro de ao menos um (RF010)
+    ✓ dentro de dois locais → registra o mais próximo
+    ✓ sem locais → null (o serviço responde SEM_LOCAL_VINCULADO) (1 ms)
+  proximoTipo (RF009)
+    ✓ última aceita undefined → sugere ENTRADA (1 ms)
+    ✓ última aceita ENTRADA → sugere INICIO_INTERVALO (1 ms)
+    ✓ última aceita INICIO_INTERVALO → sugere FIM_INTERVALO (1 ms)
+    ✓ última aceita FIM_INTERVALO → sugere SAIDA (3 ms)
+    ✓ última aceita SAIDA → sugere ENTRADA (1 ms)
+
+PASS tests/imutabilidade.test.js
+  Usuário da aplicação em registro_ponto
+    ✓ pode inserir, e o horário vem do relógio do banco (17 ms)
+    ✓ NÃO pode fazer UPDATE (16 ms)
+    ✓ NÃO pode fazer DELETE (2 ms)
+    ✓ NÃO pode apagar a tabela (2 ms)
+  Exclusões lógicas nos cadastros
+    ✓ pode desativar um local (UPDATE ativo = false), mas não apagá-lo (6 ms)
+    ✓ pode remover um vínculo funcionário ↔ local (4 ms)
+
+PASS tests/utils.test.js
+  haversine
+    ✓ mesmo ponto → 0 m (2 ms)
+    ✓ 1 grau de latitude ≈ 111,195 km (R = 6.371 km) (1 ms)
+    ✓ Sobral → Fortaleza (centros) ≈ 204 km (2 ms)
+    ✓ é simétrica (1 ms)
+    ✓ deslocar 100 m ao norte e medir de volta dá ~100 m
+  datas (America/Fortaleza, UTC−3)
+    ✓ paraIsoComFuso (1 ms)
+    ✓ hojeFortaleza vira o dia às 03:00 UTC (1 ms)
+    ✓ somarDias atravessa mês e ano (2 ms)
+    ✓ diaDaSemana (25/11/2026 é quarta) (1 ms)
+
+PASS tests/health.test.js
+  GET /api/health
+    ✓ responde ok, com o banco conectado e o relógio do servidor em -03:00 (34 ms)
+    ✓ o relógio do banco está em UTC−3 (diferença menor que 1 minuto) (7 ms)
+  Formato de erro
+    ✓ rota inexistente → 404 { erro, mensagem } (6 ms)
+    ✓ JSON malformado → 400 VALIDACAO (9 ms)
+
+Test Suites: 9 passed, 9 total
+Tests:       173 passed, 173 total
+Snapshots:   0 total
+Time:        14.702 s
+Ran all test suites.
