@@ -9,7 +9,7 @@ Prazos: apresentação **02/12/2026**, entrega do código **04/12/2026**.
 |---|---|---|
 | `backend/` | API Node 20 + Express 5 (ESM), MySQL 8 | Fases 0–2: todas as rotas do MVP |
 | `mobile/` | App Flutter do Funcionário (Android) | Pronto em modo mock (`lib/app_config.dart`) |
-| `web/` | Módulo Gestor/RH, React + Vite + TS + Tailwind | Fase 4 |
+| `web/` | Módulo Gestor/RH, React 19 + Vite + TS + Tailwind 4 | Fase 4: todas as telas (ver `web/README.md`) |
 | `docs/` | CONTEXTO, decisões, referência do Figma, coleção Postman (`docs/postman/`) | |
 
 ## Comandos
@@ -22,6 +22,9 @@ docker compose run --rm migrate npm run db:reset  # apaga e recria bancos + seed
 docker compose logs -f api
 docker compose down          # para; `down -v` apaga também o volume do MySQL
 ```
+Web (dentro de `web/`): `npm install`, `npm run dev` (http://localhost:5173, proxy de `/api` para a porta `API_PORT`
+do `.env`), `npm run build` (typecheck + build). Login `rh@demo.com` / `demo1234`.
+
 App (dentro de `mobile/`): `flutter pub get`, `flutter analyze`, e
 `flutter run --dart-define=API_URL=http://10.0.2.2:3001/api` (emulador; celular físico usa o IP do PC).
 `--dart-define=USAR_MOCK=true` roda sem back-end. Detalhes em `mobile/README.md`.
@@ -92,8 +95,9 @@ backend/
 - [x] Fase 0 — Fundação (compose, migrations, usuário restrito, seed, health)
 - [x] Fase 1 — auth + ponto (Haversine) + testes (84 testes)
 - [x] Fase 2 — cadastros, registros, painel, jornadas, Postman (173 testes)
-- [ ] Fase 3 — app integrado (usarMock = false, secure storage, 401 → login)
-- [ ] Fase 4 — módulo web
+- [ ] Fase 3 — app integrado: código pronto (API real, secure storage, 401 → login); falta `flutter create`,
+      manifesto, `flutter analyze` e teste no celular (precisa do Flutter + Android SDK)
+- [x] Fase 4 — módulo web (testado no navegador contra a API e o seed)
 - [ ] Fase 5 — testes de sistema, demo, relatório
 
 ## Pendências conhecidas
