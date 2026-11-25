@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
+import 'services/sessao.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -19,7 +20,9 @@ class PontoFlexApp extends StatelessWidget {
       title: 'PontoFlex',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const LoginScreen(),
+      // Permite voltar ao login de qualquer tela quando a sessão expira (401).
+      navigatorKey: Sessao.navigatorKey,
+      home: const SplashScreen(),
     );
   }
 }

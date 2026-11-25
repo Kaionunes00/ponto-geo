@@ -30,14 +30,24 @@ Depois do `flutter create`, abra `android/app/src/main/AndroidManifest.xml` e ad
 
 Não adicione `ACCESS_BACKGROUND_LOCATION`: o app lê a localização **só no momento da batida** (RNF005).
 
-Para chamar a API local por `http://` (sem HTTPS) durante o desenvolvimento, adicione `android:usesCleartextTraffic="true"` na tag `<application>`. Remova antes de ir para produção.
+Para chamar a API local por `http://` (sem HTTPS), o `android:usesCleartextTraffic="true"` vai **só** em `android/app/src/debug/AndroidManifest.xml`. O build de release continua exigindo HTTPS.
 
-## Modo demonstração x API real
+## API real x modo demonstração
 
-Em `lib/app_config.dart`:
+O app usa a **API real** por padrão. A URL e o modo são escolhidos na hora de rodar, com `--dart-define` (ver `lib/app_config.dart`):
 
-- `usarMock = true` (padrão): o app funciona **sem back-end**, com dados de exemplo. Login com qualquer e-mail e senha de 4+ caracteres. Um e-mail começando com `rh@` mostra o bloqueio de perfil (o Gestor/RH usa o módulo web). Na primeira batida, se você estiver longe dos locais de exemplo, a "Sede" é colocada onde você está — assim a demonstração funciona em qualquer lugar.
-- `usarMock = false`: usa a API Node.js em `apiBaseUrl`. No emulador, o PC é `10.0.2.2`; no celular físico, use o IP do PC na mesma rede.
+| Situação | Comando |
+|---|---|
+| Emulador Android, API na porta 3000 do PC | `flutter run` |
+| Emulador, API em outra porta (ex.: 3001) | `flutter run --dart-define=API_URL=http://10.0.2.2:3001/api` |
+| Celular físico na mesma rede Wi-Fi | `flutter run --dart-define=API_URL=http://IP-DO-PC:3000/api` |
+| Sem back-end (dados de exemplo) | `flutter run --dart-define=USAR_MOCK=true` |
+
+- No emulador, `10.0.2.2` é o PC. No celular físico, use o IP do PC (`ipconfig` → "Endereço IPv4") e libere a porta da API no Firewall do Windows.
+- A porta é a `API_PORT` do `.env` da raiz do repositório.
+- Acessos do seed: `ana@demo.com` ou `bruno@demo.com`, senha `demo1234`.
+- O token fica guardado com `flutter_secure_storage`: ao reabrir o app, ele entra direto. Se a sessão expirar ou o funcionário for desativado (401), o app volta ao login com o motivo, de qualquer tela.
+- No modo demonstração, qualquer e-mail e senha com 4+ caracteres entram, e um e-mail começando com `rh@` mostra o bloqueio de perfil.
 
 ## Telas
 
@@ -95,6 +105,4 @@ lib/
 Erros: `{erro, mensagem}`; 401 volta para o login.
 
 ## Próximos passos
-- Guardar o token com `flutter_secure_storage` (hoje fica só em memória).
-- Ligar `usarMock = false` quando a API estiver no ar.
 - Testes de widget para a confirmação e a recusa.

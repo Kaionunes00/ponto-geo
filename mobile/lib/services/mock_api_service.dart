@@ -51,6 +51,10 @@ class MockApiService implements ApiService {
   @override
   Usuario? get usuarioAtual => _usuario;
 
+  /// No modo demonstração não há sessão salva: sempre começa pelo login.
+  @override
+  Future<Usuario?> restaurarSessao() async => null;
+
   @override
   Future<Usuario> login(String email, String senha) async {
     await _latencia();

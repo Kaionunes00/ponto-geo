@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_config.dart';
 import '../services/api_service.dart';
+import '../services/sessao.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'location_permission_screen.dart';
@@ -10,7 +11,10 @@ import 'shell_screen.dart';
 /// UC01 — Login do Funcionário (só e-mail e senha; sem login social e sem
 /// "criar conta": o acesso é criado pelo Gestor/RH).
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.aviso});
+
+  /// Motivo de ter voltado ao login (ex.: "Sua sessão expirou. Entre novamente.").
+  final String? aviso;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -20,7 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _senha = TextEditingController();
   bool _loading = false;
-  String? _erro;
+  late String? _erro = widget.aviso;
 
   @override
   void dispose() {
@@ -37,6 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       await api.login(_email.text, _senha.text);
+      Sessao.iniciada();
       if (!mounted) return;
       final ok = await gps.temPermissao();
       if (!mounted) return;
