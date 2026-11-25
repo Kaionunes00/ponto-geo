@@ -57,7 +57,7 @@ services:
 
   api:
     build: ./backend
-    command: ["npm", "run", "dev"]   # node --watch: recarrega ao salvar
+    command: ["npm", "run", "dev"]   # nodemon (polling): recarrega ao salvar
     environment:
       NODE_ENV: development
       PORT: 3000

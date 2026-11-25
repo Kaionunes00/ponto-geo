@@ -7,7 +7,7 @@ Prazos: apresentação **02/12/2026**, entrega do código **04/12/2026**.
 ## Partes do repositório
 | Pasta | O que é | Estado |
 |---|---|---|
-| `backend/` | API Node 20 + Express 5 (ESM), MySQL 8 | Fase 0: health, migrations, seed |
+| `backend/` | API Node 20 + Express 5 (ESM), MySQL 8 | Fases 0–1: health, auth, ponto |
 | `mobile/` | App Flutter do Funcionário (Android) | Pronto em modo mock (`lib/app_config.dart`) |
 | `web/` | Módulo Gestor/RH, React + Vite + TS + Tailwind | Fase 4 |
 | `docs/` | CONTEXTO, decisões, referência do Figma, Postman (Fase 2) | |
@@ -22,10 +22,12 @@ docker compose run --rm migrate npm run db:reset  # apaga e recria bancos + seed
 docker compose logs -f api
 docker compose down          # para; `down -v` apaga também o volume do MySQL
 ```
+Hot reload: `nodemon --legacy-watch` (polling; o `node --watch` não funciona com bind mount no Windows).
 Mudou `package.json`? `docker compose up --build -V` (renova o volume anônimo de `node_modules`).
 
 MySQL no host: `localhost:${DB_PORT_HOST}` (padrão 3306). Root só para migrations/seed/testes;
 a API usa `ponto_app`.
+Nesta máquina de desenvolvimento o `.env` usa API na **3001** e MySQL na **3307** (3000/3306 ocupadas).
 
 Acessos do seed (senha `demo1234`): `rh@demo.com` (Gestor/RH, web), `ana@demo.com` (só Sede),
 `bruno@demo.com` (Sede + Casa).
@@ -48,6 +50,8 @@ Acessos do seed (senha `demo1234`): `rh@demo.com` (Gestor/RH, web), `ana@demo.co
   (`utils/datas.js → paraIsoComFuso`). Intervalos `inicio`/`fim` são **`[inicio, fim)`**.
 - O pool MySQL usa `dateStrings` e `decimalNumbers`: DATETIME volta como texto, DECIMAL como number.
 - Contrato da API: o app em `mobile/lib/services/http_api_service.dart` é a referência dos nomes de rotas e campos.
+- Rotas autenticadas: `router.use(autenticar, exigirPerfil(...), escopoEmpresa)`; serviços recebem `req.usuario`/`req.empresaId` e filtram por eles.
+- Regras puras (sem banco) ficam em `*.regras.js` e têm teste unitário.
 - Módulos em `backend/src/modules/<modulo>/` (`*.routes.js`, `*.service.js`), registrados em `src/app.js`.
 - Mudança de esquema = **nova** migration `NNN_descricao.sql` (nunca editar uma já aplicada).
 - Commits pequenos, `feat(fase-N): ...`, `fix: ...`, `docs: ...`. Nunca commitar `.env`.
@@ -59,16 +63,20 @@ backend/
 ├── src/
 │   ├── app.js, server.js
 │   ├── config/{env,db}.js
-│   ├── middlewares/erros.js        (Fase 1: autenticar, exigirPerfil, escopoEmpresa)
-│   ├── modules/health/             (Fase 1+: auth, ponto, empresa, funcionarios, locais, jornadas)
-│   └── utils/{erros,datas,geo}.js
+│   ├── middlewares/erros.js, autenticacao.js (autenticar, exigirPerfil, escopoEmpresa)
+│   ├── modules/
+│   │   ├── health/
+│   │   ├── auth/      token.js, auth.service.js, auth.routes.js
+│   │   └── ponto/     ponto.regras.js (Haversine/raio, próximo tipo — puro), ponto.service.js, ponto.routes.js
+│   │                  (Fase 2: empresa, funcionarios, locais, registros, jornadas)
+│   └── utils/{erros,datas,geo,validacao}.js   (validacao: intervaloDatas [inicio, fim))
 ├── db/{migrate.js, seed.js, conexao-admin.js, migrations/*.sql}
 └── tests/                          (Jest + Supertest; helpers/db.js limpa o banco de teste)
 ```
 
 ## Fases
 - [x] Fase 0 — Fundação (compose, migrations, usuário restrito, seed, health)
-- [ ] Fase 1 — auth + ponto (Haversine) + testes
+- [x] Fase 1 — auth + ponto (Haversine) + testes (84 testes)
 - [ ] Fase 2 — cadastros, registros, painel, jornadas, Postman
 - [ ] Fase 3 — app integrado (usarMock = false, secure storage, 401 → login)
 - [ ] Fase 4 — módulo web
