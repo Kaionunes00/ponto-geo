@@ -10,7 +10,7 @@ Trabalho final de Engenharia de Software — Engenharia da Computação, UFC Sob
 |---|---|---|
 | API REST | Node.js 20 + Express, MySQL 8, JWT | [`backend/`](backend) |
 | App do Funcionário | Flutter (Android) | [`mobile/`](mobile) |
-| Módulo Gestor/RH | React + Vite + TypeScript + Tailwind | `web/` (em construção) |
+| Módulo Gestor/RH | React + Vite + TypeScript + Tailwind | [`web/`](web) |
 | Documentação | Contexto, decisões, referência visual | [`docs/`](docs) |
 
 ## Rodando do zero
@@ -53,6 +53,22 @@ docker compose run --rm migrate npm run db:reset
 > As coordenadas da Sede no `.env.example` são **aproximadas**. Antes de testar com o celular, pegue a
 > coordenada real no Google Maps (clique com o botão direito no local → copiar coordenadas), ajuste
 > `SEDE_LAT` e `SEDE_LNG` no `.env` e rode o `db:reset`.
+
+## Módulo web (Gestor/RH)
+
+Com a API no ar, em outro terminal (requer Node 20.19+):
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Abra http://localhost:5173 e entre com `rh@demo.com` / `demo1234`. Detalhes em [web/README.md](web/README.md).
+
+## App do Funcionário
+
+Veja [mobile/README.md](mobile/README.md) (Flutter + Android).
 
 ## Testes
 

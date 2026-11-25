@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+
+/* Tokens do Figma (docs/figma-referencia/index.css), os mesmos do app Flutter. */
+@theme {
+  --color-fundo: #f4f6f9;
+  --color-texto: #0f1923;
+  --color-cartao: #ffffff;
+  --color-primaria: #1a6eff;
+  --color-primaria-escura: #0054d4;
+  --color-secundaria: #eef2ff;
+  --color-secundaria-texto: #2d4080;
+  --color-suave: #e8ecf2;
+  --color-texto-suave: #6b7a92;
+  --color-sucesso: #00c896;
+  --color-sucesso-escuro: #009966;
+  --color-perigo: #ff4757;
+  --color-perigo-escuro: #cc2233;
+  --color-alerta: #f5a623;
+  --color-alerta-escuro: #b57400;
+  --color-borda: #dde2ec;
+
+  --font-titulo: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-cartao: 16px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-fundo text-texto font-sans antialiased;
+}
+
+/* Foco visível em tudo que é clicável (teclado). */
+:focus-visible {
+  outline: 2px solid var(--color-primaria);
+  outline-offset: 2px;
+}
