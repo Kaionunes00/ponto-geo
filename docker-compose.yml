@@ -1,0 +1,104 @@
+# Sistema de Ponto por Geolocalização — ambiente de desenvolvimento.
+#   cp .env.example .env      (uma vez)
+#   docker compose up --build
+#   docker compose --profile test run --rm test     (testes Jest no banco de teste)
+name: ponto-geo
+
+x-db-admin: &db-admin
+  DB_HOST: db
+  DB_PORT: 3306
+  DB_ADMIN_USER: root
+  DB_ADMIN_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD no .env}
+  DB_APP_USER: ${DB_APP_USER:-ponto_app}
+  DB_APP_PASSWORD: ${DB_APP_PASSWORD:?defina DB_APP_PASSWORD no .env}
+
+services:
+  db:
+    image: mysql:8.4
+    # Fuso fixo de Fortaleza (UTC−3, sem horário de verão): NOW() já sai no horário local.
+    command: ["--default-time-zone=-03:00"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD no .env}
+      TZ: America/Fortaleza
+      # Sem MYSQL_USER de propósito: ele ganharia ALL no banco e quebraria o RNF003.
+      # O usuário da aplicação é criado pela migration 002, com permissões mínimas.
+    ports:
+      - "${DB_PORT_HOST:-3306}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Roda uma vez: migrations (ponto_geo e ponto_geo_test) + seed de demonstração.
+  migrate:
+    build: ./backend
+    command: ["npm", "run", "db:setup"]
+    environment:
+      <<: *db-admin
+      DB_NAME: ${DB_NAME:-ponto_geo}
+      DB_TEST_NAME: ${DB_TEST_NAME:-ponto_geo_test}
+      TZ: America/Fortaleza
+      SEDE_LAT: ${SEDE_LAT:-}
+      SEDE_LNG: ${SEDE_LNG:-}
+      SEDE_RAIO: ${SEDE_RAIO:-}
+      CASA_LAT: ${CASA_LAT:-}
+      CASA_LNG: ${CASA_LNG:-}
+      CASA_RAIO: ${CASA_RAIO:-}
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    command: ["npm", "run", "dev"]   # node --watch: recarrega ao salvar
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-ponto_geo}
+      DB_USER: ${DB_APP_USER:-ponto_app}
+      DB_PASSWORD: ${DB_APP_PASSWORD:?defina DB_APP_PASSWORD no .env}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      TZ: America/Fortaleza
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Testes Jest contra o banco ponto_geo_test (não mexe nos dados da demo).
+  test:
+    profiles: ["test"]
+    build: ./backend
+    command: ["npm", "test"]
+    environment:
+      <<: *db-admin
+      NODE_ENV: test
+      DB_NAME: ${DB_TEST_NAME:-ponto_geo_test}
+      DB_USER: ${DB_APP_USER:-ponto_app}
+      DB_PASSWORD: ${DB_APP_PASSWORD:?defina DB_APP_PASSWORD no .env}
+      JWT_SECRET: segredo-apenas-para-testes
+      JWT_EXPIRES_IN: 1h
+      TZ: America/Fortaleza
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db_data:

@@ -1,0 +1,19 @@
+# Registro de decisões técnicas
+
+Decisões que **não estão** no [CONTEXTO](CONTEXTO.md), ou que resolvem uma ambiguidade dele.
+Regra: escolher a opção mais simples que cumpre os requisitos e registrar aqui.
+
+| ID | Data | Decisão | Motivo |
+|---|---|---|---|
+| D-001 | 25/11/2026 | **Módulo web em React + Vite + TypeScript + Tailwind.** | A referência do Figma (`docs/figma-referencia/`) já é React/TSX com Tailwind: cores, fontes e componentes passam quase direto. Tabelas e formulários ficam mais simples que em Flutter Web. |
+| D-002 | 25/11/2026 | **Fuso:** MySQL roda com `--default-time-zone=-03:00` e grava `DATETIME` no horário de Fortaleza. A API devolve **ISO 8601 com fuso**: `2026-11-25T08:02:13-03:00`. | CONTEXTO §11 pede para fixar o fuso. Fortaleza é UTC−3 fixo (sem horário de verão), então o offset fixo dispensa as tabelas de fuso do MySQL. O app faz `DateTime.parse(...).toLocal()`, que entende o offset. |
+| D-003 | 25/11/2026 | **Intervalos de datas `[inicio, fim)`:** `inicio` inclusivo, `fim` **exclusivo**, em todas as rotas com `inicio`/`fim`. | O app (referência do contrato) já envia assim: "hoje" = `inicio=hoje&fim=amanhã`; "mês anterior" = `fim=1º dia do mês atual`. Com `fim` inclusivo, viria um dia a mais. O módulo web segue a mesma regra. |
+| D-004 | 25/11/2026 | **`funcionario.carga_horaria_diaria` aceita NULL** (a DDL do CONTEXTO tinha `NOT NULL`). | A regra 10.3 prevê "funcionário sem carga cadastrada: não calcula hora extra e sinaliza". Com `NOT NULL`, essa regra nunca aconteceria. O formulário do web continua pedindo a carga. |
+| D-005 | 25/11/2026 | **Usuário MySQL da aplicação (`ponto_app`) criado pela migration 002**, com permissões por tabela: `registro_ponto` só `SELECT, INSERT`; `funcionario_local` com `DELETE`; demais com `SELECT, INSERT, UPDATE`. Não usamos `MYSQL_USER` da imagem oficial. | RNF003 garantido também no banco. O `MYSQL_USER` da imagem recebe `ALL` no banco, o que permitiria UPDATE/DELETE. |
+| D-006 | 25/11/2026 | **Migrations:** arquivos SQL numerados em `backend/db/migrations`, aplicados por `db/migrate.js` (tabela `schema_migrations`) num serviço `migrate` do Compose que roda uma vez antes da API. Credenciais root só nesse serviço e no de testes. | Simples, versionado e sem dependência extra. A API nunca vê a senha root. |
+| D-007 | 25/11/2026 | **Banco de teste `ponto_geo_test`** no mesmo MySQL, migrado junto. Testes rodam com `docker compose --profile test run --rm test`. | Testes não destroem os dados da demo. Um guarda em `tests/helpers/db.js` impede rodar contra um banco sem "test" no nome. |
+| D-008 | 25/11/2026 | **Seed com datas relativas** ao dia em que roda (3 semanas anteriores). Senha de todos os usuários de demo: `demo1234`. Coordenadas configuráveis por `.env` (`SEDE_LAT`, `SEDE_LNG`...). | O painel e o histórico ficam sempre "atuais": basta `db:reset` na manhã da apresentação. As coordenadas padrão da Sede são **aproximadas** e precisam ser confirmadas no Google Maps. |
+| D-009 | 25/11/2026 | **Histórico (`GET /ponto/historico`) como lista simples**, do mais recente para o mais antigo. | O CONTEXTO fala em "agrupado por dia", mas o app agrupa sozinho e espera uma lista. O app é a referência. |
+| D-010 | 25/11/2026 | **JWT de 12 h, logout sem estado** (o cliente descarta o token). O middleware `autenticar` confere `usuario.ativo` a cada requisição. | Sem tabela de sessões. Mesmo assim, quem é desativado perde o acesso na hora (CONTEXTO §10.5). |
+| D-011 | 25/11/2026 | **`GET /ponto/painel`**: `dias` traz só dias de trabalho e dias com alguma batida, até hoje, do mais recente para o mais antigo. `semana_min` = segunda-feira até hoje. | Mesmo comportamento do modo demonstração do app. |
+| D-012 | 25/11/2026 | **Não guardar `gps_simulado` (isMocked) no MVP.** | Não aprovado pela equipe e fora da DDL. Pode entrar depois com uma migration nova, sem mexer no resto. |
