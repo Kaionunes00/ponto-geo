@@ -18,7 +18,9 @@ export function haversine(lat1, lon1, lat2, lon2) {
  * boa para distâncias pequenas). Usado no seed para gerar batidas realistas.
  */
 export function deslocar(lat, lon, metrosNorte, metrosLeste) {
-  const dLat = metrosNorte / 111320;
-  const dLon = metrosLeste / (111320 * Math.cos(paraRad(lat)));
+  // Metros por grau com o MESMO raio da Terra do haversine, para as duas funções baterem.
+  const metrosPorGrau = (RAIO_TERRA_M * Math.PI) / 180;
+  const dLat = metrosNorte / metrosPorGrau;
+  const dLon = metrosLeste / (metrosPorGrau * Math.cos(paraRad(lat)));
   return { latitude: lat + dLat, longitude: lon + dLon };
 }
