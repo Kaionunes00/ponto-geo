@@ -26,3 +26,19 @@ export const pool = mysql.createPool({
 export async function fecharPool() {
   await pool.end();
 }
+
+/** Executa `fn(conn)` numa transação: commit no sucesso, rollback em qualquer erro. */
+export async function emTransacao(fn) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const resultado = await fn(conn);
+    await conn.commit();
+    return resultado;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}

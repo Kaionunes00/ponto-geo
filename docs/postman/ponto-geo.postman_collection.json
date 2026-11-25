@@ -1,0 +1,1799 @@
+{
+  "info": {
+    "name": "Ponto por Geolocalização — API",
+    "description": "Todas as rotas da API (base /api). Rode na ordem: os logins guardam os tokens (tokenApp = Funcionária Ana, tokenWeb = Gestor/RH) e os POSTs guardam os ids criados.\n\nPré-requisito: `docker compose up` com o seed de demonstração (senha demo1234). Ajuste `baseUrl` (porta) e `sedeLat`/`sedeLng` se mudou as coordenadas da Sede no .env.\n\nIntervalos de datas são [inicio, fim): `fim` é exclusivo (docs/decisoes.md, D-003).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "sedeLat",
+      "value": "-3.6936"
+    },
+    {
+      "key": "sedeLng",
+      "value": "-40.3547"
+    },
+    {
+      "key": "tokenApp",
+      "value": ""
+    },
+    {
+      "key": "tokenWeb",
+      "value": ""
+    },
+    {
+      "key": "localId",
+      "value": ""
+    },
+    {
+      "key": "funcionarioId",
+      "value": ""
+    },
+    {
+      "key": "hoje",
+      "value": ""
+    },
+    {
+      "key": "amanha",
+      "value": ""
+    },
+    {
+      "key": "inicioMes",
+      "value": ""
+    },
+    {
+      "key": "mes",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Datas em America/Fortaleza (UTC−3), usadas nas consultas.",
+          "const agora = new Date(Date.now() - 3 * 3600e3);",
+          "const iso = (d) => d.toISOString().slice(0, 10);",
+          "const hoje = iso(agora);",
+          "pm.collectionVariables.set('hoje', hoje);",
+          "pm.collectionVariables.set('amanha', iso(new Date(agora.getTime() + 86400e3)));",
+          "pm.collectionVariables.set('inicioMes', hoje.slice(0, 8) + '01');",
+          "pm.collectionVariables.set('mes', hoje.slice(0, 7));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Saúde",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('banco ok', () => pm.expect(pm.response.json().db).to.eql('ok'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Autenticação",
+      "item": [
+        {
+          "name": "Login Funcionária (app)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenApp', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana@demo.com\",\n  \"senha\": \"demo1234\",\n  \"canal\": \"app\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Gestor/RH (web)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenWeb', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rh@demo.com\",\n  \"senha\": \"demo1234\",\n  \"canal\": \"web\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Gestor/RH no app → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('PERFIL_CANAL_INCOMPATIVEL', () => pm.expect(pm.response.json().erro).to.eql('PERFIL_CANAL_INCOMPATIVEL'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rh@demo.com\",\n  \"senha\": \"demo1234\",\n  \"canal\": \"app\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login com senha errada → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana@demo.com\",\n  \"senha\": \"errada\",\n  \"canal\": \"app\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Me (app)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Me sem token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Sessão sem estado: o cliente descarta o token (ele continua válido até expirar)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Ponto (app do Funcionário)",
+      "item": [
+        {
+          "name": "Próximo tipo sugerido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ponto/proximo-tipo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto",
+                "proximo-tipo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bater ponto dentro do raio → ACEITO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('ACEITO', () => pm.expect(pm.response.json().situacao).to.eql('ACEITO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"latitude\": {{sedeLat}},\n  \"longitude\": {{sedeLng}},\n  \"precisao_metros\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ponto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bater ponto fora do raio → RECUSADO (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('RECUSADO com distância', () => { const r = pm.response.json(); pm.expect(r.situacao).to.eql('RECUSADO'); pm.expect(r.distancia_metros).to.be.above(r.raio_metros); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"INICIO_INTERVALO\",\n  \"latitude\": -3.6896,\n  \"longitude\": {{sedeLng}},\n  \"precisao_metros\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ponto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto"
+              ]
+            },
+            "description": "Cerca de 450 m ao norte da Sede. A recusa é gravada e responde 201."
+          }
+        },
+        {
+          "name": "Bater ponto com coordenada inválida → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"latitude\": 95,\n  \"longitude\": -40.35\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ponto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Histórico do mês",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ponto/historico?inicio={{inicioMes}}&fim={{amanha}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto",
+                "historico"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "{{inicioMes}}"
+                },
+                {
+                  "key": "fim",
+                  "value": "{{amanha}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Painel do mês",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ponto/painel?mes={{mes}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto",
+                "painel"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "{{mes}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Meus locais",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ponto/locais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto",
+                "locais"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gestor/RH no ponto → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ponto/locais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ponto",
+                "locais"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Empresa (Gestor/RH)",
+      "item": [
+        {
+          "name": "Ver empresa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/empresa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "empresa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar empresa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Empresa Demo\",\n  \"cnpj\": \"11.222.333/0001-81\",\n  \"endereco_sede\": \"Campus da UFC em Sobral, Sobral - CE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/empresa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "empresa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar com CNPJ inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Empresa Demo\",\n  \"cnpj\": \"11.222.333/0001-00\",\n  \"endereco_sede\": \"Campus da UFC em Sobral\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/empresa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "empresa"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Locais autorizados (Gestor/RH)",
+      "item": [
+        {
+          "name": "Listar locais",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/locais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar incluindo inativos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/locais?incluir_inativos=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais"
+              ],
+              "query": [
+                {
+                  "key": "incluir_inativos",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('localId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Unidade Centro\",\n  \"tipo\": \"UNIDADE\",\n  \"endereco\": \"Centro, Sobral - CE\",\n  \"latitude\": -3.6885,\n  \"longitude\": -40.3495,\n  \"raio_metros\": 150\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/locais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar local com raio zero → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"X\",\n  \"tipo\": \"UNIDADE\",\n  \"endereco\": \"Centro, Sobral - CE\",\n  \"latitude\": -3.6885,\n  \"longitude\": -40.3495,\n  \"raio_metros\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/locais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalhar local (com funcionários vinculados)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/locais/{{localId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais",
+                "{{localId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar local (raio 200 m)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Unidade Centro\",\n  \"tipo\": \"UNIDADE\",\n  \"endereco\": \"Centro, Sobral - CE\",\n  \"latitude\": -3.6885,\n  \"longitude\": -40.3495,\n  \"raio_metros\": 200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/locais/{{localId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais",
+                "{{localId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir a Sede (tem vínculo) → 409 LOCAL_EM_USO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('LOCAL_EM_USO', () => pm.expect(pm.response.json().erro).to.eql('LOCAL_EM_USO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/locais/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Funcionários (Gestor/RH)",
+      "item": [
+        {
+          "name": "Listar funcionários",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar por nome/e-mail/matrícula",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios?q=ana",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ana"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar funcionário (vinculado ao local novo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('funcionarioId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Carla Mendes\",\n  \"email\": \"carla@demo.com\",\n  \"senha\": \"carla1234\",\n  \"matricula\": \"F003\",\n  \"cargo\": \"Assistente Administrativa\",\n  \"carga_horaria_diaria\": 6,\n  \"dias_trabalho\": [\n    \"SEG\",\n    \"TER\",\n    \"QUA\",\n    \"QUI\",\n    \"SEX\"\n  ],\n  \"locais\": [\n    {{localId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar com e-mail duplicado → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Outra Ana\",\n  \"email\": \"ana@demo.com\",\n  \"senha\": \"senha123\",\n  \"matricula\": \"F999\",\n  \"cargo\": \"Teste\",\n  \"carga_horaria_diaria\": 8,\n  \"dias_trabalho\": [\n    \"SEG\"\n  ],\n  \"locais\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar com matrícula duplicada → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Outra Pessoa\",\n  \"email\": \"nova@demo.com\",\n  \"senha\": \"senha123\",\n  \"matricula\": \"F001\",\n  \"cargo\": \"Teste\",\n  \"carga_horaria_diaria\": 8,\n  \"dias_trabalho\": [\n    \"SEG\"\n  ],\n  \"locais\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalhar funcionário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios/{{funcionarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios",
+                "{{funcionarioId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar funcionário (troca locais)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Carla Mendes\",\n  \"email\": \"carla@demo.com\",\n  \"matricula\": \"F003\",\n  \"cargo\": \"Coordenadora\",\n  \"carga_horaria_diaria\": 6,\n  \"dias_trabalho\": [\n    \"SEG\",\n    \"TER\",\n    \"QUA\",\n    \"QUI\",\n    \"SEX\"\n  ],\n  \"locais\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios/{{funcionarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios",
+                "{{funcionarioId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Histórico individual (mês)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios/1/registros?inicio={{inicioMes}}&fim={{amanha}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios",
+                "1",
+                "registros"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "{{inicioMes}}"
+                },
+                {
+                  "key": "fim",
+                  "value": "{{amanha}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Funcionária vendo dados de outro → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenApp}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios/2/registros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios",
+                "2",
+                "registros"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Desativar funcionário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/funcionarios/{{funcionarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "funcionarios",
+                "{{funcionarioId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir o local novo (agora livre)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/locais/{{localId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "locais",
+                "{{localId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Registros da equipe (Gestor/RH)",
+      "item": [
+        {
+          "name": "Batidas de hoje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/registros?data={{hoje}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "registros"
+              ],
+              "query": [
+                {
+                  "key": "data",
+                  "value": "{{hoje}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recusadas do mês",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/registros?inicio={{inicioMes}}&fim={{amanha}}&situacao=RECUSADO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "registros"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "{{inicioMes}}"
+                },
+                {
+                  "key": "fim",
+                  "value": "{{amanha}}"
+                },
+                {
+                  "key": "situacao",
+                  "value": "RECUSADO"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Batidas de um funcionário no mês",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/registros?inicio={{inicioMes}}&fim={{amanha}}&funcionario_id=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "registros"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "{{inicioMes}}"
+                },
+                {
+                  "key": "fim",
+                  "value": "{{amanha}}"
+                },
+                {
+                  "key": "funcionario_id",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Jornadas (Gestor/RH)",
+      "item": [
+        {
+          "name": "Quadro do mês",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jornadas?inicio={{inicioMes}}&fim={{amanha}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jornadas"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "{{inicioMes}}"
+                },
+                {
+                  "key": "fim",
+                  "value": "{{amanha}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Só pendências",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jornadas?so_pendencias=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jornadas"
+              ],
+              "query": [
+                {
+                  "key": "so_pendencias",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Ação destrutiva (não rode na demo)",
+      "item": [
+        {
+          "name": "Desativar empresa (CUIDADO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenWeb}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/empresa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "empresa"
+              ]
+            },
+            "description": "Exclusão lógica: TODOS os usuários da empresa perdem o acesso. Para voltar: `docker compose run --rm migrate npm run db:reset`. Não rode durante a demo."
+          }
+        }
+      ]
+    }
+  ]
+}

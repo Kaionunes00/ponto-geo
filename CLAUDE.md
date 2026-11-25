@@ -7,10 +7,10 @@ Prazos: apresentação **02/12/2026**, entrega do código **04/12/2026**.
 ## Partes do repositório
 | Pasta | O que é | Estado |
 |---|---|---|
-| `backend/` | API Node 20 + Express 5 (ESM), MySQL 8 | Fases 0–1: health, auth, ponto |
+| `backend/` | API Node 20 + Express 5 (ESM), MySQL 8 | Fases 0–2: todas as rotas do MVP |
 | `mobile/` | App Flutter do Funcionário (Android) | Pronto em modo mock (`lib/app_config.dart`) |
 | `web/` | Módulo Gestor/RH, React + Vite + TS + Tailwind | Fase 4 |
-| `docs/` | CONTEXTO, decisões, referência do Figma, Postman (Fase 2) | |
+| `docs/` | CONTEXTO, decisões, referência do Figma, coleção Postman (`docs/postman/`) | |
 
 ## Comandos
 ```bash
@@ -31,6 +31,14 @@ Nesta máquina de desenvolvimento o `.env` usa API na **3001** e MySQL na **3307
 
 Acessos do seed (senha `demo1234`): `rh@demo.com` (Gestor/RH, web), `ana@demo.com` (só Sede),
 `bruno@demo.com` (Sede + Casa).
+
+## Rotas (base /api)
+- Público: `POST /auth/login` · Todos: `POST /auth/logout`, `GET /auth/me`, `GET /health`
+- Funcionário (app): `GET /ponto/proximo-tipo`, `POST /ponto`, `GET /ponto/historico`, `GET /ponto/painel`, `GET /ponto/locais`
+- Gestor/RH (web): `/empresa` (GET/PUT/DELETE), `/locais` e `/funcionarios` (CRUD), `GET /funcionarios/:id/registros`,
+  `GET /registros`, `GET /jornadas`
+- Coleção Postman: `docs/postman/ponto-geo.postman_collection.json` (a pasta 8 desativa a empresa: não rode na demo)
+- Validação de localização com raios sobrepostos: aceita se estiver dentro de **ao menos um** local (D-013).
 
 ## Regras que o código nunca pode quebrar
 - Validação da localização **só no back-end** (Haversine, `distância <= raio` do local vinculado mais próximo).
@@ -67,9 +75,11 @@ backend/
 │   ├── modules/
 │   │   ├── health/
 │   │   ├── auth/      token.js, auth.service.js, auth.routes.js
-│   │   └── ponto/     ponto.regras.js (Haversine/raio, próximo tipo — puro), ponto.service.js, ponto.routes.js
-│   │                  (Fase 2: empresa, funcionarios, locais, registros, jornadas)
-│   └── utils/{erros,datas,geo,validacao}.js   (validacao: intervaloDatas [inicio, fim))
+│   │   ├── ponto/         ponto.regras.js (Haversine/raio, próximo tipo — puro), service, routes (+ /painel)
+│   │   ├── jornadas/      jornadas.regras.js (horas, extra, falta, inconsistência — puro), service (painel, quadro)
+│   │   ├── empresa/  locais/  funcionarios/   CRUD do Gestor/RH (exclusão lógica)
+│   │   └── registros/     batidas da equipe e histórico individual (só leitura)
+│   └── utils/{erros,datas,geo,validacao,cnpj}.js   (validacao: intervaloDatas [inicio, fim))
 ├── db/{migrate.js, seed.js, conexao-admin.js, migrations/*.sql}
 └── tests/                          (Jest + Supertest; helpers/db.js limpa o banco de teste)
 ```
@@ -77,7 +87,7 @@ backend/
 ## Fases
 - [x] Fase 0 — Fundação (compose, migrations, usuário restrito, seed, health)
 - [x] Fase 1 — auth + ponto (Haversine) + testes (84 testes)
-- [ ] Fase 2 — cadastros, registros, painel, jornadas, Postman
+- [x] Fase 2 — cadastros, registros, painel, jornadas, Postman (173 testes)
 - [ ] Fase 3 — app integrado (usarMock = false, secure storage, 401 → login)
 - [ ] Fase 4 — módulo web
 - [ ] Fase 5 — testes de sistema, demo, relatório

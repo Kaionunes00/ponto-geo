@@ -36,3 +36,25 @@ export function diaDaSemana(dataIso) {
 
 /** Sigla usada em funcionario.dias_trabalho ('SEG,TER,QUA,QUI,SEX'). */
 export const SIGLAS_DIAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+
+/** Agora em Fortaleza, 'YYYY-MM-DD HH:MM:SS' (mesmo formato do DATETIME do MySQL). */
+export function agoraFortaleza(agora = new Date()) {
+  return new Date(agora.getTime() + OFFSET_MS).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+/** Segundos de um 'YYYY-MM-DD HH:MM:SS' — só para calcular diferenças entre horários. */
+export function segundos(dataHora) {
+  return Date.parse(`${String(dataHora).replace(' ', 'T').slice(0, 19)}Z`) / 1000;
+}
+
+/** Segunda-feira da semana de uma data 'YYYY-MM-DD'. */
+export function segundaDaSemana(dataIso) {
+  const w = diaDaSemana(dataIso);
+  return somarDias(dataIso, w === 0 ? -6 : 1 - w);
+}
+
+/** Primeiro dia do mês seguinte a 'YYYY-MM'. */
+export function proximoMes(anoMes) {
+  const [a, m] = anoMes.split('-').map(Number);
+  return m === 12 ? `${a + 1}-01-01` : `${a}-${doisDigitos(m + 1)}-01`;
+}
