@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { autenticar, exigirPerfil, escopoEmpresa } from '../../middlewares/autenticacao.js';
 import { registrar, sugerirProximoTipo, historico, meusLocais } from './ponto.service.js';
+import { painel } from '../jornadas/jornadas.service.js';
 
 const router = Router();
 
@@ -18,6 +19,11 @@ router.get('/proximo-tipo', async (req, res) => {
 
 router.get('/historico', async (req, res) => {
   res.json(await historico(req.usuario, req.query));
+});
+
+/** GET /api/ponto/painel?mes=YYYY-MM — horas, extras, faltas e inconsistências do próprio funcionário. */
+router.get('/painel', async (req, res) => {
+  res.json(await painel(req.usuario, req.query));
 });
 
 router.get('/locais', async (req, res) => {

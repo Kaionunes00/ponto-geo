@@ -19,3 +19,16 @@ export const naoEncontrado = (mensagem = 'Recurso não encontrado.') =>
 
 export const validacao = (mensagem = 'Dados inválidos.', detalhes) =>
   new AppError(400, 'VALIDACAO', mensagem, detalhes);
+
+/**
+ * Converte ER_DUP_ENTRY do MySQL em 409 DUPLICADO.
+ * `mapa` liga o nome da chave única ('usuario.email') ao campo e à mensagem.
+ * Qualquer outro erro é devolvido como veio.
+ */
+export function traduzirDuplicado(err, mapa) {
+  if (err?.code !== 'ER_DUP_ENTRY') return err;
+  const chave = Object.keys(mapa).find((k) => err.sqlMessage?.includes(`'${k}'`));
+  if (!chave) return new AppError(409, 'DUPLICADO', 'Já existe um cadastro com estes dados.');
+  const { campo, mensagem } = mapa[chave];
+  return new AppError(409, 'DUPLICADO', mensagem, [{ campo, mensagem }]);
+}
