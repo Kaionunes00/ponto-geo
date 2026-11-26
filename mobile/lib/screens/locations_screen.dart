@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+// Mantido para compilar também no Flutter 3.24–3.46 (ver mobile/README.md).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../app_config.dart';
