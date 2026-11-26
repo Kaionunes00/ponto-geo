@@ -102,6 +102,7 @@ backend/
       calibração do raio, tempo ≤ 3 s, toques ≤ 2, ponta a ponta) e o ensaio da demo
 
 ## Pendências conhecidas
+Lista completa para a equipe, com passo a passo e responsáveis: [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
 - Coordenadas da Sede no seed são **aproximadas**: confirmar no Google Maps e ajustar `SEDE_LAT/SEDE_LNG` no `.env`.
 - Nesta máquina o Flutter 3.50.1 está em `C:\Users\kaion\Downloads\flutter_windows_3.50.1-stable\flutter\bin`
   (fora do PATH) e o Android SDK ainda não está instalado.
