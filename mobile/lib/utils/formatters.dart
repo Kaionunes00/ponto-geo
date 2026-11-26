@@ -15,13 +15,13 @@ class Fmt {
     'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
   ];
 
-  static String _2(int n) => n.toString().padLeft(2, '0');
+  static String _doisDigitos(int n) => n.toString().padLeft(2, '0');
 
   /// 08:02
-  static String hora(DateTime d) => '${_2(d.hour)}:${_2(d.minute)}';
+  static String hora(DateTime d) => '${_doisDigitos(d.hour)}:${_doisDigitos(d.minute)}';
 
   /// 08:02:15
-  static String horaSeg(DateTime d) => '${hora(d)}:${_2(d.second)}';
+  static String horaSeg(DateTime d) => '${hora(d)}:${_doisDigitos(d.second)}';
 
   /// Terça-feira, 25 de novembro de 2026
   static String dataLonga(DateTime d) {
@@ -31,7 +31,7 @@ class Fmt {
 
   /// Ter, 25 Nov
   static String dataCurta(DateTime d) =>
-      '${_diasCurtos[d.weekday - 1]}, ${_2(d.day)} ${_mesesCurtos[d.month - 1]}';
+      '${_diasCurtos[d.weekday - 1]}, ${_doisDigitos(d.day)} ${_mesesCurtos[d.month - 1]}';
 
   /// Novembro 2026
   static String mesAno(DateTime d) {
@@ -43,7 +43,7 @@ class Fmt {
   static String duracao(Duration d) {
     final neg = d.isNegative;
     final total = d.abs().inMinutes;
-    final s = '${total ~/ 60}h ${_2(total % 60)}m';
+    final s = '${total ~/ 60}h ${_doisDigitos(total % 60)}m';
     return neg ? '-$s' : s;
   }
 

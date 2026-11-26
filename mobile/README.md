@@ -4,33 +4,28 @@ Front-end do **Sistema de Ponto por Geolocalização**, recriado em Flutter a pa
 
 ## Como rodar
 
-Requisitos: **Flutter 3.24 ou superior** e Android Studio (ou um celular Android com depuração USB).
+Requisitos: **Flutter 3.24 ou superior** (testado no 3.50.1) e o **Android SDK** (Android Studio), com um celular
+Android com depuração USB ou um emulador. `flutter doctor` deve mostrar ✓ em "Flutter" e "Android toolchain".
 
 ```bash
-# 1. Gere a estrutura nativa do projeto (pastas android/, ios/ etc.)
-flutter create --project-name ponto_geo_app --platforms android .
-
-# 2. Baixe as dependências
-flutter pub get
-
-# 3. Rode no emulador ou no celular
-flutter run
+cd mobile
+flutter pub get        # baixa as dependências
+flutter analyze        # deve dizer "No issues found!"
+flutter test           # testes do contrato com a API
+flutter devices        # confere se o celular/emulador aparece
+flutter run --dart-define=API_URL=http://10.0.2.2:3000/api   # ver tabela abaixo
 ```
 
-> O passo 1 é rodado **dentro desta pasta**. Ele cria só o que falta e não apaga a `lib/` nem o `pubspec.yaml`. Se ele sobrescrever `lib/main.dart` ou `test/widget_test.dart`, restaure o `main.dart` desta pasta e apague o teste padrão.
+A pasta `android/` já está no repositório, com:
+- `INTERNET`, `ACCESS_FINE_LOCATION` e `ACCESS_COARSE_LOCATION` no manifesto principal. **Sem** `ACCESS_BACKGROUND_LOCATION`:
+  o app lê a localização só no momento da batida (RNF005).
+- `usesCleartextTraffic="true"` **só** em `android/app/src/debug/AndroidManifest.xml`, para chamar a API local por `http://`.
+  O build de release continua exigindo HTTPS.
+- `android.overridePathCheck=true` em `android/gradle.properties`, porque a pasta do projeto pode ter acento ou espaço.
+  Se o build ainda falhar por causa do caminho, clone o repositório numa pasta sem acento nem espaço (ex.: `C:\projetos\ponto-geo`).
 
-### Permissão de localização no Android
-Depois do `flutter create`, abra `android/app/src/main/AndroidManifest.xml` e adicione, **antes** da tag `<application>`:
-
-```xml
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-<uses-permission android:name="android.permission.INTERNET" />
-```
-
-Não adicione `ACCESS_BACKGROUND_LOCATION`: o app lê a localização **só no momento da batida** (RNF005).
-
-Para chamar a API local por `http://` (sem HTTPS), o `android:usesCleartextTraffic="true"` vai **só** em `android/app/src/debug/AndroidManifest.xml`. O build de release continua exigindo HTTPS.
+O import `package:flutter/material.dart` aparece como obsoleto a partir do Flutter 3.47. Ele foi mantido de propósito
+(com `// ignore: deprecated_member_use`) para o app compilar também em versões mais antigas do Flutter.
 
 ## API real x modo demonstração
 

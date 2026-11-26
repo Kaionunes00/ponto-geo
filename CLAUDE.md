@@ -8,7 +8,7 @@ Prazos: apresentação **02/12/2026**, entrega do código **04/12/2026**.
 | Pasta | O que é | Estado |
 |---|---|---|
 | `backend/` | API Node 20 + Express 5 (ESM), MySQL 8 | Fases 0–2: todas as rotas do MVP |
-| `mobile/` | App Flutter do Funcionário (Android) | Pronto em modo mock (`lib/app_config.dart`) |
+| `mobile/` | App Flutter do Funcionário (Android) | API real por padrão; `flutter analyze` limpo; falta rodar no celular |
 | `web/` | Módulo Gestor/RH, React 19 + Vite + TS + Tailwind 4 | Fase 4: todas as telas (ver `web/README.md`) |
 | `docs/` | CONTEXTO, decisões, referência do Figma, coleção Postman (`docs/postman/`) | |
 
@@ -95,13 +95,15 @@ backend/
 - [x] Fase 0 — Fundação (compose, migrations, usuário restrito, seed, health)
 - [x] Fase 1 — auth + ponto (Haversine) + testes (84 testes)
 - [x] Fase 2 — cadastros, registros, painel, jornadas, Postman (173 testes)
-- [ ] Fase 3 — app integrado: código pronto (API real, secure storage, 401 → login); falta `flutter create`,
-      manifesto, `flutter analyze` e teste no celular (precisa do Flutter + Android SDK)
+- [ ] Fase 3 — app integrado: código pronto (API real, secure storage, 401 → login), `android/` gerado com
+      permissões, `flutter analyze` sem problemas e `flutter test` passando; falta o Android SDK e o teste no celular
 - [x] Fase 4 — módulo web (testado no navegador contra a API e o seed)
 - [ ] Fase 5 — `docs/relatorio-testes.md` e `docs/demo.md` prontos; faltam os testes com celular (CT-S01–S06:
       calibração do raio, tempo ≤ 3 s, toques ≤ 2, ponta a ponta) e o ensaio da demo
 
 ## Pendências conhecidas
 - Coordenadas da Sede no seed são **aproximadas**: confirmar no Google Maps e ajustar `SEDE_LAT/SEDE_LNG` no `.env`.
-- `mobile/` ainda não tem `android/` (rodar `flutter create --project-name ponto_geo_app --platforms android .`).
-  Flutter não está no PATH da máquina onde a Fase 0 foi feita.
+- Nesta máquina o Flutter 3.50.1 está em `C:\Users\kaion\Downloads\flutter_windows_3.50.1-stable\flutter\bin`
+  (fora do PATH) e o Android SDK ainda não está instalado.
+- O caminho do projeto tem acento (`C:\ponto eletrônico`): o Gradle pode recusar; há `android.overridePathCheck=true`,
+  e o plano B é clonar numa pasta sem acento.
