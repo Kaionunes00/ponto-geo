@@ -39,6 +39,15 @@ Nesta máquina de desenvolvimento o `.env` usa API na **3001** e MySQL na **3307
 Acessos do seed (senha `demo1234`): `rh@demo.com` (Gestor/RH, web), `ana@demo.com` (só Sede),
 `bruno@demo.com` (Sede + Casa).
 
+## Agentes e skills do projeto (`.claude/`)
+| Nome | Tipo | Quando usar |
+|---|---|---|
+| `/verificar` | Skill | Antes de commitar ou abrir/aprovar PR: roda Jest (Docker), build do web, `flutter analyze` e `flutter test`. Aceita `backend`, `web` ou `mobile` |
+| `revisor-regras` | Agente (só leitura) | Revisar uma branch/PR contra as regras abaixo (localização e horário no servidor, `registro_ponto` imutável, `empresa_id`, MVP, migrations) |
+| `analista-testes` | Agente | Fase 5: transformar as medições com celular (CT-S01–S06) em médias, raio recomendado e tabelas do `docs/relatorio-testes.md` |
+
+Agentes novos só aparecem depois de reiniciar a sessão do Claude Code (`/agents` lista os disponíveis).
+
 ## Rotas (base /api)
 - Público: `POST /auth/login` · Todos: `POST /auth/logout`, `GET /auth/me`, `GET /health`
 - Funcionário (app): `GET /ponto/proximo-tipo`, `POST /ponto`, `GET /ponto/historico`, `GET /ponto/painel`, `GET /ponto/locais`

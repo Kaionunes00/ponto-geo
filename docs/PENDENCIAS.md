@@ -195,6 +195,18 @@ Um *workflow* do GitHub Actions que, a cada Pull Request, roda os 173 testes do 
 
 ---
 
+## Para quem usa o Claude Code
+
+O repositório traz três ajudantes prontos em `.claude/` (aparecem ao abrir o Claude Code na pasta do projeto):
+
+| Como chamar | O que faz | Quando |
+|---|---|---|
+| `/verificar` | Roda todos os testes (back-end, web, app) e diz se pode entrar | Antes de cada commit/PR |
+| "use o revisor-regras na minha branch" | Revisa a mudança contra as regras do projeto e aponta o que bloqueia | Antes de abrir ou aprovar um PR |
+| "use o analista-testes com estas medições: …" | Calcula médias e o raio recomendado e preenche o relatório de testes | Tarefa D (testes com celular) |
+
+Quem não usa o Claude Code faz o mesmo à mão: os comandos estão na seção abaixo e as regras no [CLAUDE.md](../CLAUDE.md).
+
 ## Antes de mexer no código
 
 - Leia o [CLAUDE.md](../CLAUDE.md): comandos, regras que **não podem ser quebradas** e convenções.

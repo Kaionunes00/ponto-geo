@@ -18,5 +18,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Configuração local do Claude Code (preview do navegador)
-.claude/
+# Claude Code: agentes e skills do projeto vão para o Git; configurações locais não
+.claude/launch.json
+.claude/settings.local.json
