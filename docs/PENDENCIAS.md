@@ -50,11 +50,44 @@ Precisa ser feito em **pelo menos uma** máquina (de preferência a do notebook 
    flutter doctor --android-licenses     # aceite tudo com "y"
    ```
    ✅ Pronto quando "Flutter" e "Android toolchain" aparecem com ✓ (o aviso do Visual Studio pode ser ignorado).
-4. **Celular**: ative o *Modo desenvolvedor* (Configurações → Sobre o telefone → toque 7 vezes em "Número da versão")
-   e depois a **Depuração USB** (Configurações → Sistema → Opções do desenvolvedor). Ligue no cabo e aceite o aviso no
-   celular. `flutter devices` deve listar o aparelho.
-   *Sem celular?* Crie um emulador no Android Studio (*Device Manager*). Dá para testar quase tudo, mas a calibração do
-   raio (tarefa D) precisa de um celular real.
+4. **Escolha onde o app vai rodar** (detalhes logo abaixo): **celular real (recomendado)** ou emulador.
+
+### Celular real ou emulador?
+
+| | Celular real (recomendado) | Emulador |
+|---|---|---|
+| O que é | O seu celular Android, ligado no PC pelo cabo USB | Um celular Android "de mentira" que roda numa janela do PC, criado pelo Android Studio |
+| GPS | **De verdade**, com o erro real dentro e fora do prédio | **Não tem**: a localização é digitada à mão |
+| Serve para a calibração do raio (tarefa D) e a demo? | **Sim** | **Não** |
+| Peso no PC | Nenhum | 2 a 4 GB de memória a mais. Com Docker + Android Studio + emulador, um PC de 16 GB fica no limite |
+| Quando usar | Sempre que possível | Só para ver se o app abre e navega, quando não houver celular Android por perto |
+
+Em qualquer um dos dois, o **Android SDK** precisa estar instalado no PC (passo 2): é ele que gera o app e fala com o
+aparelho. Usar celular real só dispensa **abrir** o emulador.
+
+**iPhone não serve**: o app é só Android no MVP (iOS é da Versão 2). Quem tem iPhone usa o Android de alguém da equipe.
+
+#### Usando o celular real (uma vez por celular)
+
+1. *Configurações → Sobre o telefone* → toque **7 vezes** em **"Número da versão"** (ou "Número de compilação") até
+   aparecer "Você agora é um desenvolvedor". Na Samsung fica em *Sobre o telefone → Informações do software*.
+2. *Configurações → Sistema → Opções do desenvolvedor* → ative a **Depuração USB**.
+3. Ligue o celular no PC com um **cabo de dados** (alguns cabos só carregam). No aviso "Permitir depuração USB?",
+   marque **"Sempre permitir deste computador"** e toque em **Permitir**.
+4. No PC: `flutter devices` precisa listar o seu celular.
+5. O `flutter run` (tarefa B.3) compila, **instala** e abre o app. Depois disso o app fica instalado: dá para tirar o
+   cabo e andar com o celular para testar dentro e fora do prédio (o celular só precisa continuar na mesma rede da API).
+
+#### Usando o emulador (só se não houver celular Android)
+
+1. No Android Studio: *More Actions → Virtual Device Manager → Create device* → escolha um Pixel → baixe a imagem
+   sugerida → *Finish* → ▶ para ligar.
+2. `flutter devices` deve listar o emulador.
+3. Para "posicionar" o emulador na Sede: na barra lateral do emulador, *⋮ → Location*, digite a latitude e a longitude
+   e clique em *Set location*.
+4. No app, use a API em `http://10.0.2.2:PORTA/api` (no emulador, `10.0.2.2` é o próprio PC).
+5. Se reclamar de aceleração: *Painel de Controle → Programas → Ativar ou desativar recursos do Windows →*
+   **Plataforma do Hipervisor do Windows**, e reinicie o PC.
 
 > **Atenção ao caminho do projeto.** Clone o repositório numa pasta **sem acento nem espaço**, por exemplo
 > `C:\projetos\ponto-geo`. O Gradle do Android costuma falhar com caminhos como `C:\ponto eletrônico`.
