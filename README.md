@@ -92,7 +92,6 @@ Os testes usam o banco `ponto_geo_test` e não mexem nos dados da demonstração
 | `docker compose up --build -V` | Depois de mudar dependências do `package.json` |
 
 ## Documentação
-- **[docs/PENDENCIAS.md](docs/PENDENCIAS.md) — o que falta fazer, com passo a passo e responsáveis. Comece por aqui.**
 - [docs/CONTEXTO.md](docs/CONTEXTO.md) — escopo, requisitos, regras de negócio, modelo de dados, API.
 - [docs/decisoes.md](docs/decisoes.md) — decisões técnicas tomadas durante o desenvolvimento.
 - [docs/relatorio-testes.md](docs/relatorio-testes.md) — casos de teste, resultados, evidências e rastreabilidade.
