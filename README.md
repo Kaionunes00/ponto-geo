@@ -96,6 +96,7 @@ Os testes usam o banco `ponto_geo_test` e não mexem nos dados da demonstração
 - [docs/CONTEXTO.md](docs/CONTEXTO.md) — escopo, requisitos, regras de negócio, modelo de dados, API.
 - [docs/decisoes.md](docs/decisoes.md) — decisões técnicas tomadas durante o desenvolvimento.
 - [docs/relatorio-testes.md](docs/relatorio-testes.md) — casos de teste, resultados, evidências e rastreabilidade.
+- [docs/testes-individuais/](docs/testes-individuais) — testes unitários individuais de cada membro (código e passo a passo).
 - [docs/demo.md](docs/demo.md) — roteiro da apresentação de 5 minutos, checklist e plano B.
 - [docs/postman/](docs/postman) — coleção Postman com todas as rotas.
 - [mobile/README.md](mobile/README.md) e [web/README.md](web/README.md) — como rodar o app e o módulo web.
