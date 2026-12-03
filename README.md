@@ -100,4 +100,4 @@ Os testes usam o banco `ponto_geo_test` e não mexem nos dados da demonstração
 - [docs/demo.md](docs/demo.md) — roteiro da apresentação de 5 minutos, checklist e plano B.
 - [docs/postman/](docs/postman) — coleção Postman com todas as rotas.
 - [mobile/README.md](mobile/README.md) e [web/README.md](web/README.md) — como rodar o app e o módulo web.
-- [CLAUDE.md](CLAUDE.md) — guia rápido para quem vai continuar o código.
+- [docs/GUIA-DEV.md](docs/GUIA-DEV.md) — guia rápido para quem vai continuar o código: comandos, regras e convenções.

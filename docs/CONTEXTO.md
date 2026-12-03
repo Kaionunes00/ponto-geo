@@ -1,7 +1,7 @@
 # Contexto para desenvolvimento — Sistema de Ponto por Geolocalização
 
 > Documento de referência para construir o app (MVP). Reúne tudo o que foi decidido nos documentos do projeto (RFP, Estudo de Viabilidade, Termo de Abertura, Plano de Projeto, Especificação de Requisitos e Lista 1 – Personas) e acrescenta **sugestões de implementação** (marcadas com 💡) onde os documentos não descem a esse nível — API, estrutura de pastas, telas e SQL.
-> Pode ser colado como contexto em ferramentas de IA (Claude Code, Cursor etc.) ou salvo na raiz do repositório como `CONTEXT.md` / `CLAUDE.md`.
+> Pode ser usado como contexto em ferramentas de desenvolvimento ou salvo na raiz do repositório como `CONTEXT.md`.
 
 ---
 

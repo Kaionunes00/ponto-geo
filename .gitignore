@@ -17,6 +17,3 @@ Thumbs.db
 # Editores
 .vscode/
 .idea/
-
-# Configuração local do Claude Code (preview do navegador)
-.claude/

@@ -1,7 +1,7 @@
-# CLAUDE.md — Sistema de Ponto por Geolocalização
+# Guia de desenvolvimento — Sistema de Ponto por Geolocalização
 
 Trabalho final de Engenharia de Software (Eng. da Computação, UFC Sobral, 2026.2).
-**Fonte da verdade:** [docs/CONTEXTO.md](docs/CONTEXTO.md). Decisões fora dele: [docs/decisoes.md](docs/decisoes.md).
+**Fonte da verdade:** [CONTEXTO.md](CONTEXTO.md). Decisões fora dele: [decisoes.md](decisoes.md).
 Prazos: apresentação **02/12/2026**, entrega do código **04/12/2026**.
 
 ## Partes do repositório
@@ -70,7 +70,6 @@ Acessos do seed (senha `demo1234`): `rh@demo.com` (Gestor/RH, web), `ana@demo.co
 - Módulos em `backend/src/modules/<modulo>/` (`*.routes.js`, `*.service.js`), registrados em `src/app.js`.
 - Mudança de esquema = **nova** migration `NNN_descricao.sql` (nunca editar uma já aplicada).
 - Commits pequenos, `feat(fase-N): ...`, `fix: ...`, `docs: ...`. Nunca commitar `.env`.
-- **Sem atribuição ao Claude** em commits e PRs (nada de `Co-Authored-By: Claude` nem "Generated with Claude Code").
 
 ## Estrutura do back-end
 ```
@@ -102,7 +101,7 @@ backend/
       calibração do raio, tempo ≤ 3 s, toques ≤ 2, ponta a ponta) e o ensaio da demo
 
 ## Pendências conhecidas
-Lista completa para a equipe, com passo a passo e responsáveis: [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
+Lista completa para a equipe, com passo a passo e responsáveis: [PENDENCIAS.md](PENDENCIAS.md).
 - Coordenadas da Sede no seed são **aproximadas**: confirmar no Google Maps e ajustar `SEDE_LAT/SEDE_LNG` no `.env`.
 - Nesta máquina o Flutter 3.50.1 está em `C:\Users\kaion\Downloads\flutter_windows_3.50.1-stable\flutter\bin`
   (fora do PATH) e o Android SDK ainda não está instalado.

@@ -230,7 +230,7 @@ Um *workflow* do GitHub Actions que, a cada Pull Request, roda os 173 testes do 
 
 ## Antes de mexer no código
 
-- Leia o [CLAUDE.md](../CLAUDE.md): comandos, regras que **não podem ser quebradas** e convenções.
+- Leia o [GUIA-DEV.md](GUIA-DEV.md): comandos, regras que **não podem ser quebradas** e convenções.
 - Fonte da verdade dos requisitos: [CONTEXTO.md](CONTEXTO.md). Decisões já tomadas: [decisoes.md](decisoes.md).
 - Rode os testes antes de abrir um PR:
   ```powershell
