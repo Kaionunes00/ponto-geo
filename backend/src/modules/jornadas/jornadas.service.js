@@ -3,7 +3,7 @@
  */
 import { z } from 'zod';
 import { pool } from '../../config/db.js';
-import { AppError } from '../../utils/erros.js';
+import { acessoNegado } from '../../utils/erros.js';
 import { agoraFortaleza, hojeFortaleza, proximoMes, segundaDaSemana, somarDias } from '../../utils/datas.js';
 import { flag, intervaloDatas } from '../../utils/validacao.js';
 import { cargaEmMinutos, resumirPeriodo } from './jornadas.regras.js';
@@ -59,7 +59,7 @@ const mesSchema = z
  */
 export async function painel(usuario, query) {
   if (!usuario.funcionarioId) {
-    throw new AppError(403, 'ACESSO_NEGADO', 'Você não tem permissão para acessar este recurso.');
+    throw acessoNegado();
   }
   const hoje = hojeFortaleza();
   const agora = agoraFortaleza();

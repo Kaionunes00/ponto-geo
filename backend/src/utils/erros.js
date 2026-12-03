@@ -32,3 +32,7 @@ export function traduzirDuplicado(err, mapa) {
   const { campo, mensagem } = mapa[chave];
   return new AppError(409, 'DUPLICADO', mensagem, [{ campo, mensagem }]);
 }
+
+/** 403 padrão para quem não pode acessar o recurso (perfil, empresa ou funcionário ausente no token). */
+export const acessoNegado = () =>
+  new AppError(403, 'ACESSO_NEGADO', 'Você não tem permissão para acessar este recurso.');

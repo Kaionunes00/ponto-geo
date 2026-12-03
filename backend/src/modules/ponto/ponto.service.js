@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { pool } from '../../config/db.js';
-import { AppError } from '../../utils/erros.js';
+import { AppError, acessoNegado } from '../../utils/erros.js';
 import { paraIsoComFuso } from '../../utils/datas.js';
 import { intervaloDatas } from '../../utils/validacao.js';
 import { TIPOS_MARCACAO, validarLocalizacao, proximoTipo } from './ponto.regras.js';
@@ -51,7 +51,7 @@ export function formatarRegistro(r) {
 
 function exigirFuncionario(usuario) {
   if (!usuario.funcionarioId) {
-    throw new AppError(403, 'ACESSO_NEGADO', 'Você não tem permissão para acessar este recurso.');
+    throw acessoNegado();
   }
   return usuario.funcionarioId;
 }

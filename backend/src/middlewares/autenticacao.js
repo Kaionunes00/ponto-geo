@@ -1,5 +1,5 @@
 import { pool } from '../config/db.js';
-import { AppError } from '../utils/erros.js';
+import { AppError, acessoNegado } from '../utils/erros.js';
 import { verificarToken } from '../modules/auth/token.js';
 
 const MSG_INATIVO = 'Seu acesso está desativado. Fale com o RH.';
@@ -48,7 +48,7 @@ export async function autenticar(req, res, next) {
 export function exigirPerfil(...perfis) {
   return (req, res, next) => {
     if (!req.usuario || !perfis.includes(req.usuario.perfil)) {
-      throw new AppError(403, 'ACESSO_NEGADO', 'Você não tem permissão para acessar este recurso.');
+      throw acessoNegado();
     }
     next();
   };
@@ -60,7 +60,7 @@ export function exigirPerfil(...perfis) {
  */
 export function escopoEmpresa(req, res, next) {
   if (!req.usuario?.empresaId) {
-    throw new AppError(403, 'ACESSO_NEGADO', 'Você não tem permissão para acessar este recurso.');
+    throw acessoNegado();
   }
   req.empresaId = req.usuario.empresaId;
   next();
