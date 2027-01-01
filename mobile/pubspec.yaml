@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   google_fonts: ^6.2.1   # Outfit + Inter, as mesmas fontes do Figma
   geolocator: ^13.0.0    # GPS, precisão e checagem de permissão
-  http: ^1.2.2           # chamadas à API REST
+  http: ^1.7.0           # chamadas à API REST
   flutter_secure_storage: ^9.2.2  # token JWT guardado com segurança (Android Keystore)
 
 dev_dependencies:
